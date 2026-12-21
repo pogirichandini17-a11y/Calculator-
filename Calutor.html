@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scientific Calculator</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;display:flex;
+ justify-content:center;align-items:center;
+ background:linear-gradient(135deg,#667eea,#764ba2);
+ font-family:Arial;padding:15px
+}
+.calculator{
+ width:370px;max-width:100%;background:#171923;
+ padding:20px;border-radius:22px;
+ box-shadow:0 15px 40px #0006
+}
+h2{text-align:center;color:white}
+#display{
+ width:100%;height:75px;background:#292d3e;
+ border:0;border-radius:12px;color:white;
+ text-align:right;font-size:28px;padding:12px;
+ margin-bottom:15px
+}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+button{
+ height:55px;border:0;border-radius:12px;
+ background:#34394d;color:white;font-size:18px;
+ cursor:pointer
+}
+button:active{opacity:.7}
+.op{background:#ff9f43}
+.fn{background:#5865a8}
+.clear{background:#e84393}
+.equal{background:#00b894}
+</style>
+</head>
+<body>
+<div class="calculator">
+<h2>Scientific Calculator</h2>
+<input id="display" value="0" readonly>
+
+<div class="grid">
+<button class="clear" onclick="clearAll()">AC</button>
+<button class="clear" onclick="del()">DEL</button>
+<button class="fn" onclick="append('(')">(</button>
+<button class="fn" onclick="append(')')">)</button>
+
+<button class="fn" onclick="func('sin')">sin</button>
+<button class="fn" onclick="func('cos')">cos</button>
+<button class="fn" onclick="func('tan')">tan</button>
+<button class="op" onclick="append('/')">÷</button>
+
+<button class="fn" onclick="func('sqrt')">√</button>
+<button class="fn" onclick="square()">x²</button>
+<button class="fn" onclick="append('Math.PI')">π</button>
+<button class="op" onclick="append('*')">×</button>
+
+<button onclick="append('7')">7</button>
+<button onclick="append('8')">8</button>
+<button onclick="append('9')">9</button>
+<button class="op" onclick="append('-')">−</button>
+
+<button onclick="append('4')">4</button>
+<button onclick="append('5')">5</button>
+<button onclick="append('6')">6</button>
+<button class="op" onclick="append('+')">+</button>
+
+<button onclick="append('1')">1</button>
+<button onclick="append('2')">2</button>
+<button onclick="append('3')">3</button>
+<button class="fn" onclick="append('.')">.</button>
+
+<button onclick="append('0')">0</button>
+<button class="fn" onclick="append('Math.E')">e</button>
+<button class="fn" onclick="percent()">%</button>
+<button class="equal" onclick="calculate()">=</button>
+</div>
+</div>
+
+<script>
+const display=document.getElementById("display");
+let expression="";
+
+function show(){
+ display.value=expression||"0";
+}
+function append(value){
+ expression+=value;
+ show();
+}
+function clearAll(){
+ expression="";
+ show();
+}
+function del(){
+ expression=expression.slice(0,-1);
+ show();
+}
+function square(){
+ if(!expression)return;
+ expression="("+expression+")**2";
+ show();
+}
+function percent(){
+ if(!expression)return;
+ expression="("+expression+")/100";
+ show();
+}
+function func(name){
+ if(!expression)return;
+ const value=expression;
+ if(name==="sqrt")expression="Math.sqrt("+value+")";
+ if(name==="sin")expression="Math.sin(("+value+")*Math.PI/180)";
+ if(name==="cos")expression="Math.cos(("+value+")*Math.PI/180)";
+ if(name==="tan")expression="Math.tan(("+value+")*Math.PI/180)";
+ show();
+}
+function calculate(){
+ if(!expression)return;
+ try{
+  if(!/^[0-9+\-*/().\sA-Za-z]+$/.test(expression))
+   throw Error();
+  if(/[^0-9+\-*/().\sMathPIE]/.test(expression))
+   throw Error();
+  const result=Function('"use strict";return ('+expression+')')();
+  if(typeof result!=="number"||!Number.isFinite(result))
+   throw Error();
+  expression=String(Number(result.toPrecision(12)));
+  show();
+ }catch(e){
+  display.value="Error";
+  expression="";
+ }
+}
+</script>
+</body>
+</html>
